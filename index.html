@@ -3,18 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HelpDesk V15 - Online</title>
+    <title>HelpDesk V15 - Sistema Integral</title>
     <style>
-        /* --- ESTILOS V15 (Multiusuario) --- */
-        :root { --primary: #2c3e50; --secondary: #3498db; --success: #27ae60; --danger: #c0392b; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
-        body, html { margin: 0; padding: 0; height: 100%; background-color: #f4f4f4; overflow: hidden; }
+        /* --- ESTILOS GENERALES --- */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #c0392b;
+            --light: #f4f4f4;
+        }
+        
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; height: 100%; background-color: var(--light); overflow: hidden; }
+
+        /* Clases de Utilidad */
         .hidden { display: none !important; }
-        .btn { border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; margin-bottom: 10px; transition: 0.2s; color:white; }
-        .btn:active { transform: scale(0.98); opacity: 0.8; }
+        .btn { border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; margin-bottom: 10px; transition: 0.2s; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn:active { transform: scale(0.98); opacity: 0.9; }
         .input-field { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; background: white; }
 
-        /* LOADING SPINNER */
+        /* --- PANTALLA DE CARGA (SPINNER) --- */
         #loader-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(255,255,255,0.9); z-index: 9999;
@@ -23,86 +33,131 @@
         .spinner { border: 5px solid #f3f3f3; border-top: 5px solid var(--secondary); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* LAYOUT */
-        #view-login, #view-app { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-        #view-login { background: linear-gradient(135deg, var(--primary), #1a252f); z-index: 50; display: flex; justify-content: center; align-items: center; flex-direction: column; padding: 20px; }
-        #view-app { background: #f4f4f4; z-index: 10; display: flex; flex-direction: column; }
-        
-        .login-box { background: white; padding: 25px; border-radius: 12px; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-        .header { background: var(--primary); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        /* --- CAPAS DE VISTA --- */
+        /* 1. Login */
+        #view-login {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary), #1a252f);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 50; padding: 20px;
+        }
+        .login-box { background: white; padding: 30px; border-radius: 15px; width: 100%; max-width: 350px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; }
+
+        /* 2. Aplicación Principal */
+        #view-app {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--light); z-index: 10; display: flex; flex-direction: column;
+        }
+
+        .header { background-color: var(--primary); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .nav-bar { display: flex; background: white; border-bottom: 1px solid #ddd; }
         .nav-item { flex: 1; padding: 15px; text-align: center; cursor: pointer; border-bottom: 4px solid transparent; color: #777; font-weight: bold; }
         .nav-item.active { border-bottom-color: var(--secondary); color: var(--secondary); background: #f9f9f9; }
+
         .content-container { flex: 1; padding: 15px; overflow-y: auto; }
-        .card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        
-        /* TABLA */
-        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        table { width: 100%; border-collapse: collapse; min-width: 800px; }
-        th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; vertical-align: top; }
-        th { background: #f8f9fa; }
-        .badge { padding: 4px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+        /* --- TABLA --- */
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #eee; border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; } /* Ancho forzado para scroll horizontal */
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; vertical-align: top; }
+        th { background: #f8f9fa; color: #555; font-weight: bold; }
+
+        /* Badges de Estado */
+        .badge { padding: 5px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; }
         .bg-pend { background: #fff3cd; color: #856404; }
         .bg-proc { background: #d1ecf1; color: #0c5460; }
         .bg-solv { background: #d4edda; color: #155724; }
 
-        /* LOGS */
+        /* Bitácora Visual */
         .log-item { margin-top: 5px; padding: 8px; border-left: 3px solid #ccc; font-size: 13px; background: #fafafa; border-radius: 0 4px 4px 0; }
-        .log-proceso { border-color: var(--secondary); background: #f4faff; }
-        .log-resolucion { border-color: var(--success); background: #f0fbf4; }
+        .log-proceso { border-color: var(--secondary); background-color: #f4faff; }
+        .log-resolucion { border-color: var(--success); background-color: #f0fbf4; }
+        .log-label { font-weight: bold; display: block; font-size: 11px; opacity: 0.9; text-transform: uppercase; margin-bottom: 3px; }
 
-        /* MODALES */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 100; display: none; justify-content: center; align-items: center; padding: 20px; }
-        .modal-card { background: white; width: 100%; max-width: 380px; border-radius: 10px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); display: flex; flex-direction: column; max-height: 90vh; overflow-y: auto; }
+        /* --- MODALES --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 100;
+            display: none; justify-content: center; align-items: center; padding: 20px;
+        }
+        
+        .modal-card { 
+            background: white; width: 100%; max-width: 400px; border-radius: 10px; padding: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column;
+            max-height: 90vh; /* Máximo 90% de la pantalla */
+            overflow-y: auto; /* Scroll si el contenido es largo */
+        }
+
+        /* Botones Específicos */
+        .btn-student { background-color: var(--secondary); }
+        .btn-helpdesk { background-color: var(--primary); }
+        .btn-success { background-color: var(--success); }
+        .btn-danger { background-color: var(--danger); }
+        .btn-close { background-color: #bdc3c7; color: #333; }
+
     </style>
 </head>
 <body>
 
     <div id="loader-overlay">
         <div class="spinner"></div>
-        <p style="margin-top:15px; font-weight:bold; color:#555;">Sincronizando con el servidor...</p>
+        <p style="margin-top:15px; font-weight:bold; color:#555;">Procesando...</p>
     </div>
 
     <div id="view-login">
         <div class="login-box">
-            <h2 style="margin-top:0; color:var(--primary)">Soporte Online</h2>
-            <button class="btn" style="background:var(--secondary);" onclick="loginStudent()">👨‍🎓 Estudiante / Docente</button>
-            <button class="btn" style="background:var(--primary);" onclick="openPassModal()">🛠️ HelpDesk</button>
+            <h2 style="margin-top:0; color:var(--primary)">Soporte Institucional</h2>
+            <p>Seleccione su perfil:</p>
+            <button class="btn btn-student" onclick="loginStudent()">👨‍🎓 Estudiante / Docente</button>
+            <button class="btn btn-helpdesk" onclick="openPassModal()">🛠️ HelpDesk</button>
         </div>
     </div>
 
     <div id="view-app" class="hidden">
         <div class="header">
-            <div id="header-title" style="font-weight:bold;">Soporte</div>
-            <button onclick="doLogout()" style="background:var(--danger); border:none; color:white; padding:6px 12px; border-radius:4px; cursor:pointer;">Salir</button>
+            <div id="header-title" style="font-weight:bold; font-size:1.1rem;">Panel Principal</div>
+            <button onclick="doLogout()" style="background:var(--danger); border:none; color:white; padding:6px 12px; border-radius:4px; font-size:0.9rem; cursor:pointer;">Cerrar Sesión</button>
         </div>
 
         <div class="nav-bar">
-            <div id="nav-new" class="nav-item" onclick="switchTab('new')">➕ Nuevo</div>
-            <div id="nav-list" class="nav-item active" onclick="switchTab('list')">📋 Tickets</div>
+            <div id="nav-new" class="nav-item" onclick="switchTab('new')">➕ Crear Ticket</div>
+            <div id="nav-list" class="nav-item active" onclick="switchTab('list')">📋 Ver Tickets</div>
         </div>
 
         <div class="content-container">
+            
             <div id="tab-content-new" class="hidden">
                 <div class="card">
-                    <h3>Crear Solicitud</h3>
+                    <h3>📝 Nueva Solicitud</h3>
                     <form onsubmit="submitTicket(event)">
-                        <input type="text" id="tk-name" class="input-field" required placeholder="Nombre Completo">
-                        <input type="number" id="tk-cedula" class="input-field" required placeholder="Cédula">
-                        <input type="tel" id="tk-phone" class="input-field" required placeholder="Teléfono">
-                        <input type="email" id="tk-email" class="input-field" required placeholder="Correo Institucional">
-                        <textarea id="tk-desc" class="input-field" rows="4" required placeholder="Detalle del Problema"></textarea>
-                        <button type="submit" class="btn" style="background:var(--secondary);">Enviar Solicitud</button>
+                        <label>Nombre Completo:</label>
+                        <input type="text" id="tk-name" class="input-field" required placeholder="Ingrese su nombre">
+                        
+                        <label>Número de Cédula:</label>
+                        <input type="number" id="tk-cedula" class="input-field" required placeholder="Ej. 0102030405">
+                        
+                        <label>Teléfono Celular:</label>
+                        <input type="tel" id="tk-phone" class="input-field" required placeholder="Ej. 0991234567">
+                        
+                        <label>Correo Institucional:</label>
+                        <input type="email" id="tk-email" class="input-field" required placeholder="ejemplo@instituto.edu.ec">
+                        
+                        <label>Descripción del Problema:</label>
+                        <textarea id="tk-desc" class="input-field" rows="4" required placeholder="Describa detalladamente su inconveniente..."></textarea>
+                        
+                        <button type="submit" class="btn btn-student">Enviar Solicitud</button>
                     </form>
                 </div>
             </div>
 
             <div id="tab-content-list">
                 <div id="admin-tools" class="card hidden" style="background:#e8f8f5; border:1px solid #d4efdf;">
-                    <h4 style="margin-top:0;">Panel de Control</h4>
-                    <button class="btn" style="background:var(--success); margin:0;" onclick="downloadFullCSV()">📥 Descargar Reporte Total</button>
-                    <button class="btn" style="background:#34495e; margin-top:10px;" onclick="loadTicketsFromCloud()">🔄 Actualizar Datos</button>
+                    <h4 style="margin-top:0;">Panel de Control HelpDesk</h4>
+                    <button class="btn btn-success" style="margin:0;" onclick="downloadFullCSV()">📥 Descargar Reporte CSV Completo</button>
+                    <button class="btn" style="background:#34495e; margin-top:10px;" onclick="loadTicketsFromCloud()">🔄 Actualizar Lista</button>
                 </div>
+
                 <div class="card" style="padding:0; overflow:hidden;">
                     <div class="table-wrapper">
                         <table id="main-table">
@@ -111,7 +166,7 @@
                                     <th>ID</th>
                                     <th>Solicitante</th>
                                     <th>Problema</th>
-                                    <th>Gestión</th>
+                                    <th>Bitácora de Gestión</th>
                                     <th>Estado</th>
                                     <th id="th-actions" class="hidden">Acciones</th>
                                 </tr>
@@ -119,7 +174,7 @@
                             <tbody id="table-body"></tbody>
                         </table>
                     </div>
-                    <div id="empty-state" style="padding:20px; text-align:center; color:#888;">Cargando datos...</div>
+                    <div id="empty-state" style="padding:30px; text-align:center; color:#888;">Cargando datos del servidor...</div>
                 </div>
             </div>
         </div>
@@ -127,11 +182,12 @@
 
     <div id="modal-pass" class="modal-overlay">
         <div class="modal-card">
-            <h3>🔒 Seguridad</h3>
+            <h3>🔒 Acceso Restringido</h3>
+            <p>Ingrese la contraseña de administrador:</p>
             <input type="password" id="input-pass" class="input-field" placeholder="Contraseña">
             <div style="display:flex; gap:10px;">
-                <button class="btn" style="background:#ccc; color:#333;" onclick="closeModal('modal-pass')">Cancelar</button>
-                <button class="btn" style="background:var(--primary);" onclick="checkPass()">Entrar</button>
+                <button class="btn btn-close" onclick="closeModal('modal-pass')">Cancelar</button>
+                <button class="btn btn-helpdesk" onclick="checkPass()">Entrar</button>
             </div>
         </div>
     </div>
@@ -139,14 +195,17 @@
     <div id="modal-action" class="modal-overlay">
         <div class="modal-card">
             <h3 id="act-title">Acción</h3>
-            <label>Empleado:</label>
-            <input type="text" id="act-emp" class="input-field">
-            <label>Detalle:</label>
+            <p id="act-desc" style="color:#666; font-size:14px; margin-top:0;">Detalles de la gestión:</p>
+            
+            <label>Nombre del Empleado:</label>
+            <input type="text" id="act-emp" class="input-field" placeholder="Nombre de quien atiende">
+            
+            <label id="lbl-note">Actividad / Solución:</label>
             <textarea id="act-note" class="input-field" rows="3"></textarea>
             
             <div id="area-container" class="hidden" style="margin-bottom:15px; border-top:1px solid #eee; padding-top:10px;">
                 <label style="font-weight:bold; color:var(--primary);">Área Designada:</label>
-                <select id="act-area" class="input-field" style="margin-top:5px;">
+                <select id="act-area" class="input-field" style="margin-top:5px; border-color:var(--secondary);">
                     <option value="">-- Seleccione Área --</option>
                     <option value="EduContinua">EduContinua</option>
                     <option value="Vinculación">Vinculación</option>
@@ -161,19 +220,22 @@
                     <option value="Bienestar">Bienestar</option>
                 </select>
             </div>
-            <div style="display:flex; gap:10px;">
-                <button class="btn" style="background:#ccc; color:#333;" onclick="closeModal('modal-action')">Cancelar</button>
-                <button class="btn" style="background:var(--success);" onclick="saveAction()">Guardar</button>
+
+            <div style="display:flex; gap:10px; margin-top:10px;">
+                <button class="btn btn-close" onclick="closeModal('modal-action')">Cancelar</button>
+                <button class="btn btn-success" onclick="saveAction()">Guardar Cambios</button>
             </div>
         </div>
     </div>
 
     <script>
         // ==========================================
-        //  CONFIGURACIÓN DEL BACKEND (CRUCIAL)
+        //  CONFIGURACIÓN DEL SERVIDOR (BACKEND)
         // ==========================================
-        // PEGA AQUÍ LA URL QUE TE DIO GOOGLE APPS SCRIPT
-        const API_URL = "https://script.google.com/macros/s/AKfycbwE9yfzyhycI_LxYICo7yvU7IXqp1kj1hXDdXGSgZt5QdiZrwFoLE2SjDFKeqn-upQFwA/exec"; 
+        
+        // ¡IMPORTANTE! Reemplaza el texto entre comillas con la URL de tu Google Apps Script
+        const API_URL = "AQUI_PEGA_TU_URL_DEL_PASO_2"; 
+
         // ==========================================
 
         let tickets = [];
@@ -181,32 +243,33 @@
         let actionId = null;
         let actionType = '';
 
-        // --- CONEXIÓN CON GOOGLE SHEETS ---
-
+        // --- FUNCIONES DE RED (FETCH) ---
+        
         function toggleLoader(show) {
             document.getElementById('loader-overlay').style.display = show ? 'flex' : 'none';
         }
 
         async function loadTicketsFromCloud() {
             if(API_URL.includes("AQUI_PEGA")) {
-                alert("⚠️ ERROR: No has configurado la URL del Google Script en el código HTML.");
+                alert("⚠️ ERROR DE CONFIGURACIÓN:\nNo has pegado la URL de Google Apps Script en el código HTML (Línea 335).");
                 return;
             }
 
             toggleLoader(true);
             try {
-                // Fetch GET con no-cors puede dar problemas, usamos una llamada standard
-                // Nota: Google Scripts redirecciona, fetch lo maneja.
+                // Petición GET para leer
                 const response = await fetch(API_URL + "?action=read");
                 const data = await response.json();
                 
                 if (Array.isArray(data)) {
                     tickets = data;
                     renderTable();
+                } else {
+                    document.getElementById('empty-state').innerText = "No se pudieron cargar los datos.";
                 }
             } catch (error) {
                 console.error(error);
-                alert("Error conectando con el servidor. Revisa tu conexión.");
+                alert("Error de conexión. Verifica tu internet.");
             } finally {
                 toggleLoader(false);
             }
@@ -215,7 +278,7 @@
         async function sendToCloud(action, payload) {
             toggleLoader(true);
             try {
-                // Para POST a Google Scripts, usamos text/plain para evitar preflight CORS (options)
+                // Petición POST para escribir
                 const response = await fetch(API_URL + `?action=${action}`, {
                     method: 'POST',
                     body: JSON.stringify(payload)
@@ -223,41 +286,45 @@
                 const result = await response.json();
                 
                 if(result.result === 'success' || result.result === 'updated') {
-                    await loadTicketsFromCloud(); // Recargar datos frescos
+                    await loadTicketsFromCloud(); // Recargar datos para ver cambios
                     return true;
                 } else {
-                    alert("Error guardando en la nube.");
+                    alert("Error guardando en el servidor.");
                     return false;
                 }
             } catch (error) {
                 console.error(error);
-                alert("Error de comunicación con el servidor.");
+                alert("Error enviando datos.");
                 return false;
             } finally {
                 toggleLoader(false);
             }
         }
 
-        // --- UI & LOGIN ---
-        
+        // --- SISTEMA DE LOGIN Y UI ---
+
         function loginStudent() {
             currentRole = 'student';
             setupUI();
-            loadTicketsFromCloud(); // Cargar datos al entrar
+            loadTicketsFromCloud();
         }
 
         function openPassModal() { 
             document.getElementById('input-pass').value = '';
-            document.getElementById('modal-pass').style.display = 'flex'; 
+            document.getElementById('modal-pass').style.display = 'flex';
+            setTimeout(() => document.getElementById('input-pass').focus(), 100);
         }
 
         function checkPass() {
-            if(document.getElementById('input-pass').value === "WissenSoporte@") {
+            const pass = document.getElementById('input-pass').value;
+            if (pass === "WissenSoporte@") {
                 currentRole = 'admin';
                 closeModal('modal-pass');
                 setupUI();
-                loadTicketsFromCloud(); // Cargar datos al entrar
-            } else { alert("Error"); }
+                loadTicketsFromCloud();
+            } else {
+                alert("⛔ Contraseña Incorrecta");
+            }
         }
 
         function setupUI() {
@@ -265,29 +332,30 @@
             document.getElementById('view-app').classList.remove('hidden');
             
             const isAdmin = currentRole === 'admin';
-            document.getElementById('header-title').innerText = isAdmin ? "🛠️ Panel Admin" : "👨‍🎓 Estudiante";
+            const title = document.getElementById('header-title');
+            
+            title.innerText = isAdmin ? "🛠️ Panel HelpDesk" : "👨‍🎓 Estudiante";
             
             document.getElementById('nav-new').style.display = isAdmin ? 'none' : 'block';
             document.getElementById('admin-tools').classList.toggle('hidden', !isAdmin);
             document.getElementById('th-actions').classList.toggle('hidden', !isAdmin);
             
+            // Admin va a lista, Estudiante va a nuevo
             switchTab(isAdmin ? 'list' : 'new');
         }
 
         function doLogout() {
-            document.getElementById('view-app').classList.add('hidden');
-            document.getElementById('view-login').classList.remove('hidden');
-            currentRole = '';
-            tickets = []; // Limpiar memoria local
+            // Recargar la página es la forma más limpia de cerrar sesión y limpiar caché de variables
+            window.location.reload();
         }
 
-        function switchTab(t) {
+        function switchTab(tab) {
             document.getElementById('tab-content-new').classList.add('hidden');
             document.getElementById('tab-content-list').classList.add('hidden');
             document.getElementById('nav-new').classList.remove('active');
             document.getElementById('nav-list').classList.remove('active');
 
-            if(t === 'new') {
+            if(tab === 'new') {
                 document.getElementById('tab-content-new').classList.remove('hidden');
                 document.getElementById('nav-new').classList.add('active');
             } else {
@@ -297,11 +365,12 @@
             }
         }
 
-        // --- LÓGICA ---
+        // --- CREACIÓN DE TICKET ---
 
         async function submitTicket(e) {
             e.preventDefault();
-            const newT = {
+            
+            const newTicket = {
                 id: Date.now(),
                 date: new Date().toLocaleDateString(),
                 name: document.getElementById('tk-name').value,
@@ -313,109 +382,176 @@
                 log: []
             };
 
-            const success = await sendToCloud('create', newT);
+            const success = await sendToCloud('create', newTicket);
             if(success) {
-                alert("Ticket Enviado Correctamente");
+                alert("✅ Ticket Enviado Exitosamente");
                 e.target.reset();
                 if(currentRole === 'student') switchTab('list');
             }
         }
+
+        // --- RENDERIZADO DE TABLA ---
 
         function renderTable() {
             const tbody = document.getElementById('table-body');
             tbody.innerHTML = '';
             
             if(tickets.length === 0) {
-                document.getElementById('empty-state').innerText = "No se encontraron tickets.";
+                document.getElementById('empty-state').innerText = "No se encontraron tickets registrados.";
                 document.getElementById('empty-state').style.display = 'block';
                 return;
             }
             document.getElementById('empty-state').style.display = 'none';
 
             tickets.forEach(t => {
-                let badge = 'bg-pend';
-                if(t.status === 'proceso') badge = 'bg-proc';
-                if(t.status === 'resuelto') badge = 'bg-solv';
+                // Estado
+                let badgeClass = 'bg-pend';
+                if(t.status === 'proceso') badgeClass = 'bg-proc';
+                if(t.status === 'resuelto') badgeClass = 'bg-solv';
 
-                // Logs visuales
+                // Bitácora Visual
                 let logHtml = '';
-                const logP = t.log ? t.log.find(l => l.type === 'Proceso') : null;
-                const logS = t.log ? t.log.find(l => l.type === 'Resolución') : null;
+                // Buscamos los logs de forma segura
+                const logs = t.log || [];
+                const logProc = logs.find(l => l.type === 'Proceso');
+                const logSol = logs.find(l => l.type === 'Resolución');
 
-                if(logP) logHtml += `<div class="log-item log-proceso"><b>INI (${logP.emp}):</b> ${logP.note} <br><i>Área: ${logP.area || '-'}</i></div>`;
-                if(logS) logHtml += `<div class="log-item log-resolucion"><b>FIN (${logS.emp}):</b> ${logS.note}</div>`;
-                if(!logHtml) logHtml = '<small style="color:#999">Sin gestión</small>';
+                if (logProc) {
+                    const areaTxt = logProc.area ? ` | <b>ÁREA:</b> ${logProc.area}` : '';
+                    logHtml += `
+                        <div class="log-item log-proceso">
+                            <span class="log-label" style="color:#2980b9;">INICIADO POR: ${logProc.emp} ${areaTxt}</span>
+                            ${logProc.note}
+                        </div>`;
+                }
+                if (logSol) {
+                    logHtml += `
+                        <div class="log-item log-resolucion">
+                            <span class="log-label" style="color:#27ae60;">RESUELTO POR: ${logSol.emp}</span>
+                            ${logSol.note}
+                        </div>`;
+                }
+                if (!logHtml) logHtml = '<span style="color:#aaa; font-size:12px;">Sin actividad registrada</span>';
 
-                // Botones
+                // Botones (Solo Admin)
                 let btns = '';
-                if(currentRole === 'admin') {
-                    if(t.status !== 'resuelto') btns += `<button onclick="openAct(${t.id}, 'resuelto')" style="background:var(--success); color:white; border:none; padding:5px 8px; border-radius:4px; margin-right:5px;">✓</button>`;
-                    if(t.status === 'pendiente') btns += `<button onclick="openAct(${t.id}, 'proceso')" style="background:var(--secondary); color:white; border:none; padding:5px 8px; border-radius:4px;">⚙</button>`;
+                if (currentRole === 'admin') {
+                    if (t.status !== 'resuelto') btns += `<button onclick="openActionModal(${t.id}, 'resuelto')" style="background:var(--success); color:white; border:none; padding:6px 10px; border-radius:4px; margin-right:5px; cursor:pointer;" title="Resolver">✓</button>`;
+                    if (t.status === 'pendiente') btns += `<button onclick="openActionModal(${t.id}, 'proceso')" style="background:var(--secondary); color:white; border:none; padding:6px 10px; border-radius:4px; margin-right:5px; cursor:pointer;" title="Iniciar Proceso">⚙</button>`;
                 }
 
+                // Construcción de Fila
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>#${t.id.toString().slice(-4)}</td>
-                    <td><b>${t.name}</b><br><small>${t.cedula}<br>${t.phone}</small></td>
+                    <td><small>#${t.id.toString().slice(-4)}</small></td>
+                    <td>
+                        <div style="font-weight:bold;">${t.name}</div>
+                        <div style="font-size:12px; color:#555;">C.I: ${t.cedula || '-'}</div>
+                        <div style="font-size:12px; color:#555;">Telf: ${t.phone || '-'}</div>
+                        <div style="font-size:12px; color:#666; font-style:italic;">${t.email}</div>
+                    </td>
                     <td>${t.desc}</td>
-                    <td style="min-width:200px">${logHtml}</td>
-                    <td><span class="badge ${badge}">${t.status}</span></td>
+                    <td style="min-width:250px;">${logHtml}</td>
+                    <td><span class="badge ${badgeClass}">${t.status}</span></td>
                     ${currentRole === 'admin' ? `<td>${btns}</td>` : '<td class="hidden"></td>'}
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        // --- ACCIONES ---
+        // --- GESTIÓN DE ACCIONES (MODAL) ---
 
-        function openAct(id, type) {
+        function openActionModal(id, type) {
             actionId = id;
             actionType = type;
-            document.getElementById('act-title').innerText = type === 'proceso' ? '⚙ Iniciar' : '✓ Resolver';
+            
+            const titleEl = document.getElementById('act-title');
+            const noteEl = document.getElementById('act-note');
+            const areaDiv = document.getElementById('area-container');
+            
+            // Limpiar campos
             document.getElementById('act-emp').value = '';
-            document.getElementById('act-note').value = '';
+            noteEl.value = '';
             document.getElementById('act-area').value = '';
-            document.getElementById('area-container').classList.toggle('hidden', type !== 'proceso');
+
+            if (type === 'proceso') {
+                titleEl.innerText = '⚙ Iniciar Proceso';
+                noteEl.placeholder = 'Describa la actividad inicial...';
+                areaDiv.classList.remove('hidden'); 
+            } else {
+                titleEl.innerText = '✓ Resolver Ticket';
+                noteEl.placeholder = 'Describa la solución aplicada...';
+                areaDiv.classList.add('hidden');
+            }
+            
             document.getElementById('modal-action').style.display = 'flex';
         }
 
         async function saveAction() {
             const emp = document.getElementById('act-emp').value;
             const note = document.getElementById('act-note').value;
-            const area = document.getElementById('act-area').value;
+            const area = document.getElementById('act-area').value; 
 
-            if(actionType === 'proceso' && !area) return alert("Seleccione Área.");
-            if(!emp || !note) return alert("Complete los campos.");
+            if (actionType === 'proceso' && !area) return alert("⚠️ Debe seleccionar el Área Designada.");
+            if(!emp || !note) return alert("⚠️ Por favor complete el nombre y el detalle.");
 
-            // Buscar ticket local para añadir log
-            const t = tickets.find(x => x.id === actionId);
-            if(!t) return;
+            // Buscar ticket local
+            const ticket = tickets.find(t => t.id === actionId);
+            if(!ticket) return;
 
-            // Preparar objeto actualizado
-            const newLog = { type: actionType === 'proceso' ? 'Proceso' : 'Resolución', emp, note, area: actionType === 'proceso' ? area : '' };
-            if(!t.log) t.log = [];
-            t.log.push(newLog);
-            t.status = actionType;
+            // Actualizar objeto localmente antes de enviar
+            ticket.status = actionType;
+            if(!ticket.log) ticket.log = [];
+            
+            ticket.log.push({
+                type: actionType === 'proceso' ? 'Proceso' : 'Resolución',
+                emp: emp,
+                note: note,
+                area: actionType === 'proceso' ? area : '' 
+            });
 
-            const success = await sendToCloud('update', t);
+            // Enviar actualización
+            const success = await sendToCloud('update', ticket);
             if(success) closeModal('modal-action');
         }
 
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
+        // --- DESCARGA CSV TOTAL ---
+
         function downloadFullCSV() {
-            if(tickets.length === 0) return alert("Sin datos");
-            let csv = "ID,Fecha,Estado,Nombre,Cedula,Telefono,Email,Problema,Area,Emp_Inicio,Act_Inicio,Emp_Fin,Act_Fin\n";
+            if (tickets.length === 0) return alert("No hay datos para descargar");
+
+            // ENCABEZADOS
+            let csv = "ID,Fecha,Estado,Nombre_Solicitante,Cedula,Telefono,Email,Descripcion_Problema,Area_Designada,Empleado_Inicio_Proceso,Actividad_Inicio,Empleado_Solucion_Final,Detalle_Solucion\n";
+
             tickets.forEach(t => {
-                const lp = t.log ? t.log.find(l => l.type === 'Proceso') || {} : {};
-                const ls = t.log ? t.log.find(l => l.type === 'Resolución') || {} : {};
-                const c = (tx) => tx ? tx.toString().replace(/,/g, ' ').replace(/\n/g, ' ') : '-';
-                
-                csv += `${t.id},${t.date},${t.status},"${c(t.name)}","${c(t.cedula)}","${c(t.phone)}","${c(t.email)}","${c(t.desc)}","${c(lp.area)}","${c(lp.emp)}","${c(lp.note)}","${c(ls.emp)}","${c(ls.note)}"\n`;
+                // Extracción segura de datos
+                const logs = t.log || [];
+                const logProc = logs.find(l => l.type === 'Proceso') || { emp: '-', note: '-', area: '-' };
+                const logSol = logs.find(l => l.type === 'Resolución') || { emp: '-', note: '-' };
+
+                // Limpieza de texto (quitar comas y saltos de línea para no romper CSV)
+                const c = (text) => text ? text.toString().replace(/,/g, ' ').replace(/\n/g, ' ').replace(/"/g, '') : '-';
+
+                // Fila
+                csv += `${t.id},${t.date},${t.status},"${c(t.name)}","${c(t.cedula)}","${c(t.phone)}","${c(t.email)}","${c(t.desc)}","${c(logProc.area)}","${c(logProc.emp)}","${c(logProc.note)}","${c(logSol.emp)}","${c(logSol.note)}"\n`;
             });
-            const blob = new Blob(["\uFEFF"+csv], {type: 'text/csv;charset=utf-8;'});
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Reporte_Total.csv'; a.click();
+
+            // BOM para Excel (\uFEFF)
+            const blob = new Blob(["\uFEFF" + csv], {type: 'text/csv;charset=utf-8;'});
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Reporte_HelpDesk_${new Date().toLocaleDateString().replace(/\//g,'-')}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         }
+
+    </script>
+</body>
+</html>
     </script>
 </body>
 </html>
